@@ -465,150 +465,28 @@ void AssessBattleState()
 }
 
 // ----------------------------------------------------------------------------
-// Elemental spell lookup by explicit SKILL.TBL ID (attr 2..9), strongest first.
-// Replaces AI_CHK_MYATTRSKIL / AI_GET_UNIBESTATTRSKIL for magic.
-// Hama / Mudo instant-kill spells are deliberately left out.
-// ----------------------------------------------------------------------------
-int FindStMagic(int attr)
-{
-    if (attr == 2)
-    {
-        if (AI_CHK_MYABLESKIL(120) == 1) { return 120; }
-        if (AI_CHK_MYABLESKIL(12) == 1) { return 12; }
-        if (AI_CHK_MYABLESKIL(11) == 1) { return 11; }
-        if (AI_CHK_MYABLESKIL(10) == 1) { return 10; }
-    }
-    if (attr == 3)
-    {
-        if (AI_CHK_MYABLESKIL(130) == 1) { return 130; }
-        if (AI_CHK_MYABLESKIL(22) == 1) { return 22; }
-        if (AI_CHK_MYABLESKIL(21) == 1) { return 21; }
-        if (AI_CHK_MYABLESKIL(20) == 1) { return 20; }
-    }
-    if (attr == 4)
-    {
-        if (AI_CHK_MYABLESKIL(150) == 1) { return 150; }
-        if (AI_CHK_MYABLESKIL(42) == 1) { return 42; }
-        if (AI_CHK_MYABLESKIL(41) == 1) { return 41; }
-        if (AI_CHK_MYABLESKIL(40) == 1) { return 40; }
-    }
-    if (attr == 5)
-    {
-        if (AI_CHK_MYABLESKIL(140) == 1) { return 140; }
-        if (AI_CHK_MYABLESKIL(32) == 1) { return 32; }
-        if (AI_CHK_MYABLESKIL(31) == 1) { return 31; }
-        if (AI_CHK_MYABLESKIL(30) == 1) { return 30; }
-    }
-    if (attr == 6)
-    {
-        if (AI_CHK_MYABLESKIL(197) == 1) { return 197; }
-        if (AI_CHK_MYABLESKIL(192) == 1) { return 192; }
-        if (AI_CHK_MYABLESKIL(191) == 1) { return 191; }
-        if (AI_CHK_MYABLESKIL(190) == 1) { return 190; }
-    }
-    if (attr == 7)
-    {
-        if (AI_CHK_MYABLESKIL(176) == 1) { return 176; }
-        if (AI_CHK_MYABLESKIL(75) == 1) { return 75; }
-        if (AI_CHK_MYABLESKIL(74) == 1) { return 74; }
-        if (AI_CHK_MYABLESKIL(73) == 1) { return 73; }
-    }
-    if (attr == 8)
-    {
-        if (AI_CHK_MYABLESKIL(56) == 1) { return 56; }
-        if (AI_CHK_MYABLESKIL(55) == 1) { return 55; }
-        if (AI_CHK_MYABLESKIL(54) == 1) { return 54; }
-    }
-    if (attr == 9)
-    {
-        if (AI_CHK_MYABLESKIL(66) == 1) { return 66; }
-        if (AI_CHK_MYABLESKIL(65) == 1) { return 65; }
-        if (AI_CHK_MYABLESKIL(64) == 1) { return 64; }
-    }
-    return 0;
-}
-
-int FindAoeMagic(int attr)
-{
-    if (attr == 2)
-    {
-        if (AI_CHK_MYABLESKIL(121) == 1) { return 121; }
-        if (AI_CHK_MYABLESKIL(15) == 1) { return 15; }
-        if (AI_CHK_MYABLESKIL(14) == 1) { return 14; }
-        if (AI_CHK_MYABLESKIL(13) == 1) { return 13; }
-    }
-    if (attr == 3)
-    {
-        if (AI_CHK_MYABLESKIL(131) == 1) { return 131; }
-        if (AI_CHK_MYABLESKIL(25) == 1) { return 25; }
-        if (AI_CHK_MYABLESKIL(24) == 1) { return 24; }
-        if (AI_CHK_MYABLESKIL(23) == 1) { return 23; }
-    }
-    if (attr == 4)
-    {
-        if (AI_CHK_MYABLESKIL(151) == 1) { return 151; }
-        if (AI_CHK_MYABLESKIL(45) == 1) { return 45; }
-        if (AI_CHK_MYABLESKIL(44) == 1) { return 44; }
-        if (AI_CHK_MYABLESKIL(43) == 1) { return 43; }
-    }
-    if (attr == 5)
-    {
-        if (AI_CHK_MYABLESKIL(141) == 1) { return 141; }
-        if (AI_CHK_MYABLESKIL(35) == 1) { return 35; }
-        if (AI_CHK_MYABLESKIL(34) == 1) { return 34; }
-        if (AI_CHK_MYABLESKIL(33) == 1) { return 33; }
-    }
-    if (attr == 6)
-    {
-        if (AI_CHK_MYABLESKIL(198) == 1) { return 198; }
-        if (AI_CHK_MYABLESKIL(195) == 1) { return 195; }
-        if (AI_CHK_MYABLESKIL(194) == 1) { return 194; }
-        if (AI_CHK_MYABLESKIL(193) == 1) { return 193; }
-    }
-    if (attr == 7)
-    {
-        if (AI_CHK_MYABLESKIL(177) == 1) { return 177; }
-        if (AI_CHK_MYABLESKIL(78) == 1) { return 78; }
-        if (AI_CHK_MYABLESKIL(77) == 1) { return 77; }
-        if (AI_CHK_MYABLESKIL(76) == 1) { return 76; }
-    }
-    if (attr == 8)
-    {
-        if (AI_CHK_MYABLESKIL(59) == 1) { return 59; }
-        if (AI_CHK_MYABLESKIL(58) == 1) { return 58; }
-        if (AI_CHK_MYABLESKIL(57) == 1) { return 57; }
-    }
-    if (attr == 9)
-    {
-        if (AI_CHK_MYABLESKIL(69) == 1) { return 69; }
-        if (AI_CHK_MYABLESKIL(68) == 1) { return 68; }
-        if (AI_CHK_MYABLESKIL(67) == 1) { return 67; }
-    }
-    return 0;
-}
-
-// stOnly == 1: single-target only. stOnly == 0: prefer all-target, else single-target.
-int BestMagicSkill(int attr, int stOnly)
-{
-    int skillId;
-
-    if (stOnly == 0)
-    {
-        skillId = FindAoeMagic(attr);
-        if (skillId > 0)
-        {
-            return skillId;
-        }
-    }
-    return FindStMagic(attr);
-}
-
+// Does the actor have an elemental skill of this attribute? (checked via native skill selection)
 int HasAttrMagic(int attr)
 {
-    if (BestMagicSkill(attr, 0) > 0)
+    int uid;
+    int skillId;
+
+    uid = AI_GET_UNIHPMIN_EN();
+    if (uid <= 0)
+    {
+        return 0;
+    }
+
+    skillId = AI_GET_UNIBESTATTRSKIL(uid, attr, 1);
+    if (skillId <= 0)
+    {
+        skillId = AI_GET_UNIBESTATTRSKIL(uid, attr, 0);
+    }
+    if ((skillId > 0) && (AI_CHK_MYABLESKIL(skillId) == 1))
     {
         return 1;
     }
+
     return 0;
 }
 
@@ -1696,6 +1574,7 @@ int TryKnockdownWeakness(int allowSpSkills, int physHpFloor)
     }
 
     gLogReason = 11;
+
     // 2. Elemental Magic Weaknesses (attr 2..9)
     if ((gBattleLock != 2) && (gCapMagic == 1))
     {
@@ -1714,7 +1593,7 @@ int TryKnockdownWeakness(int allowSpSkills, int physHpFloor)
                         {
                             stOnly = 0;
                         }
-                        skillId = BestMagicSkill(attr, stOnly);
+                        skillId = AI_GET_UNIBESTATTRSKIL(uid, attr, stOnly);
                         if (skillId > 0)
                         {
                             CommitSkillTarget(skillId, uid);
@@ -2684,7 +2563,7 @@ int TrySafeMagicHighSkill()
                 uid = FindSafeTargetForAttr(attr, 1);
                 if (uid != -1)
                 {
-                    skillId = BestMagicSkill(attr, 0);
+                    skillId = AI_GET_UNIBESTATTRSKIL(uid, attr, 0);
                     if (skillId > 0)
                     {
                         CommitSkillTarget(skillId, uid);
@@ -2705,7 +2584,7 @@ int TrySafeMagicHighSkill()
             uid = FindSafeTargetForAttr(attr, 1);
             if (uid != -1)
             {
-                skillId = BestMagicSkill(attr, 1);
+                skillId = AI_GET_UNIBESTATTRSKIL(uid, attr, 1);
                 if (skillId > 0)
                 {
                     CommitSkillTarget(skillId, uid);
@@ -2839,6 +2718,78 @@ int TryLowHpTrashFinisher()
     return 0;
 }
 
+int FindKillTarget(int attr, int probing)
+{
+    int uid;
+
+    if (probing == 1)
+    {
+        return AI_GET_UNI_NOANALYZE(attr);   // affinity still unknown
+    }
+
+    uid = AI_GET_UNIWEAK(attr);
+    if (uid > 0)
+    {
+        if (AI_CHK_UNIANALYZE_OPEN(uid, attr) == 1)
+        {
+            return uid;                      // known weakness
+        }
+    }
+    return -1;
+}
+
+int TryKillSpell(int skillId, int attr, int uid)
+{
+    if ((AI_CHK_MYABLESKIL(skillId) != 1) || (IsTargetSafeForAttr(uid, attr) == 0) || (IsKnownResist(uid,attr) == 0))
+    {
+        return 0;
+    }
+
+    gLogReason = 21;
+    CommitSkillTarget(skillId, uid);
+    return 1;
+}
+
+int TryInstantKill(int probing)
+{
+    int uid;
+
+    if ((gIsBossBattle == 1) || (gBattleLock == 2))
+    {
+        return 0;
+    }
+
+    // Dark (Curse)
+    uid = FindKillTarget(9, probing);
+    if (uid > 0)
+    {
+        if ((gEnemyCount >= 2) && (IsAoESafeForAttr(9) == 1))
+        {
+            if (TryKillSpell(171, 9, uid) == 1) { return 1; }   // Die For Me!
+            if (TryKillSpell(63, 9, uid) == 1) { return 1; }    // Mamudoon
+            if (TryKillSpell(62, 9, uid) == 1) { return 1; }    // Mamudo
+        }
+        if (TryKillSpell(61, 9, uid) == 1) { return 1; }        // Mudoon
+        if (TryKillSpell(60, 9, uid) == 1) { return 1; }        // Mudo
+    }
+
+    // Light (Bless): delete this block if you want dark only
+    uid = FindKillTarget(8, probing);
+    if (uid > 0)
+    {
+        if ((gEnemyCount >= 2) && (IsAoESafeForAttr(8) == 1))
+        {
+            if (TryKillSpell(161, 8, uid) == 1) { return 1; }   // Samsara
+            if (TryKillSpell(53, 8, uid) == 1) { return 1; }    // Mahamaon
+            if (TryKillSpell(52, 8, uid) == 1) { return 1; }    // Mahama
+        }
+        if (TryKillSpell(51, 8, uid) == 1) { return 1; }        // Hamaon
+        if (TryKillSpell(50, 8, uid) == 1) { return 1; }        // Hama
+    }
+
+    return 0;
+}
+
 int TryBestOffense(int physHpFloor)
 {
     int preferMagicActor;
@@ -2962,11 +2913,11 @@ int TryMagicProbe()
             {
                 if (AI_CHK_UNIHOJO(uid, 0x8000) == 0)
                 {
-                    skillId = BestMagicSkill(attr, 1);
+                    skillId = AI_GET_UNIBESTATTRSKIL(uid, attr, 1);
                     // Only an all-target spell for this element: use it if AoE is safe
                     if ((skillId <= 0) && (IsAoESafeForAttr(attr) == 1))
                     {
-                        skillId = BestMagicSkill(attr, 0);
+                        skillId = AI_GET_UNIBESTATTRSKIL(uid, attr, 0);
                     }
                     if (skillId > 0)
                     {
@@ -2985,7 +2936,6 @@ int TryProbeUnknownAffinity(int allowSpSkills, int physHpFloor)
 {
     int uid;
     int skillId;
-    int isCaster;
 
     if ((gDisableOneMore == 1) || (gIsDisasterPresent == 1) || (gStandingCount <= 0))
     {
@@ -3173,7 +3123,7 @@ void ExecuteSafeFallback()
                 uid = FindSafeTargetForAttr(attr, 0);
                 if (uid != -1)
                 {
-                    skillId = BestMagicSkill(attr, 1);
+                    skillId = AI_GET_UNIBESTATTRSKIL(uid, attr, 1);
                     if (skillId > 0)
                     {
                         AI_ACT_SKILL(skillId);
@@ -3337,6 +3287,11 @@ void RunTactic_Balanced()
         return;
     }
 
+    if (TryInstantKill(0) == 1)      // known weakness
+    {
+        return;
+    }
+
     // 7. Knockdown / Technical / Treasure Crit Exploitation
     if (TryKnockdownWeakness(allowSp, 45) == 1)
     {
@@ -3457,6 +3412,10 @@ void RunTactic_Offense()
         {
             return;
         }
+    }
+    if (TryInstantKill(0) == 1)      // known weakness
+    {
+        return;
     }
     if (TryKnockdownWeakness(1, 45) == 1)
     {
