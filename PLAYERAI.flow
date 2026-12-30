@@ -753,11 +753,6 @@ int IsTargetSafeForAttr(int uid, int attr)
         }
     }
 
-    if ((attr >= 1) && (attr <= 9) && (IsKnownResist(uid, attr) == 1))
-    {
-        return 0;
-    }
-
     // Analyzed affinity check: reject Null / Drain / Repel without falsely rejecting 2nd+ standing weak enemies
     if (AI_CHK_UNIANALYZE_OPEN(uid, attr) == 1)
     {
@@ -801,14 +796,14 @@ int IsAoESafeForAttr(int attr)
     }
     else if (attr == 1)
     {
-        if ((AI_CHK_ENHOJO(0x4000) == 1)|| (AI_CHK_ENRESIST(1) == 1))
+        if (AI_CHK_ENHOJO(0x4000) == 1)
         {
             return 0;
         }
     }
     else if ((attr >= 2) && (attr <= 9))
     {
-        if ((AI_CHK_ENHOJO(0x8000) == 1) || (AI_CHK_ENRESIST(attr) == 1))
+        if (AI_CHK_ENHOJO(0x8000) == 1)
         {
             return 0;
         }
@@ -820,15 +815,6 @@ int IsAoESafeForAttr(int attr)
     }
 
     return 1;
-}
-
-int IsGunFireResist(int uid)
-{
-    if ((AI_CHK_UNIANALYZE_OPEN(uid,1) == 1) && (AI_CHK_ENRESIST(1) == 1)) //Dont Shoot if target is known to resist
-    {
-        return 1;
-    }
-    return 0;
 }
 
 int IsGunFireSafe(int uid)
@@ -852,7 +838,7 @@ int IsGunFireSafe(int uid)
             {
                 return 0;
             }
-            if ((AI_CHK_ENHOJO(0x4000) == 1) || (AI_CHK_ENHANSYA(1) == 1) || (AI_CHK_ENKYUSYU(1) == 1) || (AI_CHK_ENMUKOU(1) == 1) || (AI_CHK_ENRESIST(1) == 1))
+            if ((AI_CHK_ENHOJO(0x4000) == 1) || (AI_CHK_ENHANSYA(1) == 1) || (AI_CHK_ENKYUSYU(1) == 1) || (AI_CHK_ENMUKOU(1) == 1))
             {
                 return 0;
             }
@@ -1666,7 +1652,7 @@ int TryGunWeaknessKnockdown()
     uid = AI_GET_UNIWEAK_ST(1);
     if (uid != -1)
     {
-        if ((AI_CHK_UNIANALYZE_OPEN(uid, 1) == 1) && (IsGunFireSafe(uid) == 1) && (IsGunFireResist(uid) == 0))
+        if ((AI_CHK_UNIANALYZE_OPEN(uid, 1) == 1) && (IsGunFireSafe(uid) == 1) && (IsKnownResist(uid,1) == 0))
         {
             AI_ACT_GUN();
             AI_TAR_UID(uid);
@@ -3006,6 +2992,8 @@ int TryProbeUnknownAffinity(int allowSpSkills, int physHpFloor)
         return 0;
     }
 
+    gLogReason = 22;
+
     // Free 0-SP Gun probe on enemy with unknown Gun affinity
     if ((gBattleLock != 1) && (AI_GET_BULLET() > 0))
     {
@@ -3122,7 +3110,7 @@ int TrySafeFinisherOrFreeAttack()
         if (uid > 0)
         {
 
-            if (IsGunFireSafe(uid) == 1 && IsGunFireResist(uid) == 0)
+            if (IsGunFireSafe(uid) == 1 && IsKnownResist(uid,1) == 0)
             {
                 AI_ACT_GUN();
                 AI_TAR_UID(uid);
