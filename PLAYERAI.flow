@@ -464,32 +464,6 @@ void AssessBattleState()
     }
 }
 
-// ----------------------------------------------------------------------------
-// Does the actor have an elemental skill of this attribute? (checked via native skill selection)
-int HasAttrMagic(int attr)
-{
-    int uid;
-    int skillId;
-
-    uid = AI_GET_UNIHPMIN_EN();
-    if (uid <= 0)
-    {
-        return 0;
-    }
-
-    skillId = AI_GET_UNIBESTATTRSKIL(uid, attr, 1);
-    if (skillId <= 0)
-    {
-        skillId = AI_GET_UNIBESTATTRSKIL(uid, attr, 0);
-    }
-    if ((skillId > 0) && (AI_CHK_MYABLESKIL(skillId) == 1))
-    {
-        return 1;
-    }
-
-    return 0;
-}
-
 void ScanActorCapabilities()
 {
     int attr;
@@ -526,15 +500,13 @@ void ScanActorCapabilities()
     }
 
     // Offensive Magic (elem 2..9 OR explicit offensive Almighty 70/71/72/297)
-    attr = 2;
-    while (attr <= 9)
+    for (attr = 2; attr <= 9;attr++)
     {
-        if (HasAttrMagic(attr) == 1)
+        if (AI_CHK_MYATTRSKIL(attr) == 1)
         {
             gCapMagic = 1;
             break;
         }
-        attr = attr + 1;
     }
     if (gCapMagic == 0)
     {
@@ -573,24 +545,6 @@ void CommitSkillTarget(int skillId, int targetUid)
     gLogVal = skillId;
 }
 
-// 1 if the target's Resist to this attribute is already analyzed.
-// The second test covers a lone enemy in case the per-target check misses.
-int IsKnownResist(int uid, int attr)
-{
-    if (AI_CHK_UNIANALYZE_OPEN(uid, attr) == 1)
-    {
-        if (AI_CHK_UNIRESIST(uid, attr) == 1)
-        {
-            return 1;
-        }
-        if ((gEnemyCount == 1) && (AI_CHK_ENRESIST(attr) == 1))
-        {
-            return 1;
-        }
-    }
-    return 0;
-}
-
 int IsTargetSafeForAttr(int uid, int attr)
 {
     if (uid <= 0)
@@ -616,7 +570,7 @@ int IsTargetSafeForAttr(int uid, int attr)
     // Gun (1): never hit Tetrakarn (0x4000)
     if (attr == 1)
     {
-        if ((AI_CHK_UNIHOJO(uid, 0x4000) == 1))
+        if (AI_CHK_UNIHOJO(uid, 0x4000) == 1)
         {
             return 0;
         }
@@ -1513,6 +1467,24 @@ int TryStatusCure(int urgentOnly)
     return 0;
 }
 
+// 1 if the target's Resist to this attribute is already analyzed.
+// The second test covers a lone enemy in case the per-target check misses.
+int IsKnownResist(int uid, int attr)
+{
+    if (AI_CHK_UNIANALYZE_OPEN(uid, attr) == 1)
+    {
+        if ((gEnemyCount == 1) && (AI_CHK_ENRESIST(attr) == 1))
+        {
+            return 1;
+        }
+        if (AI_CHK_UNIRESIST(uid, attr) == 1)
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 int TryGunWeaknessKnockdown()
 {
     int uid;
@@ -1527,10 +1499,15 @@ int TryGunWeaknessKnockdown()
         return 0;
     }
 
+    if (AI_CHK_ENWEAK(1) == 0)
+    {
+        return 0;
+    }
+
     uid = AI_GET_UNIWEAK_ST(1);
     if (uid != -1)
     {
-        if ((AI_CHK_UNIANALYZE_OPEN(uid, 1) == 1) && (IsGunFireSafe(uid) == 1) && (IsKnownResist(uid,1) == 0))
+        if ((AI_CHK_UNIANALYZE_OPEN(uid, 1) == 1) && (IsGunFireSafe(uid) == 1))
         {
             AI_ACT_GUN();
             AI_TAR_UID(uid);
@@ -1574,14 +1551,12 @@ int TryKnockdownWeakness(int allowSpSkills, int physHpFloor)
     }
 
     gLogReason = 11;
-
     // 2. Elemental Magic Weaknesses (attr 2..9)
     if ((gBattleLock != 2) && (gCapMagic == 1))
     {
-        attr = 2;
-        while (attr <= 9)
+        for (attr = 2; attr <= 9; attr++)
         {
-            if (HasAttrMagic(attr) == 1)
+            if ((AI_CHK_ENWEAK(attr) == 1) && (AI_CHK_MYATTRSKIL(attr) == 1))
             {
                 uid = AI_GET_UNIWEAK_ST(attr);
                 if (uid != -1)
@@ -1593,7 +1568,7 @@ int TryKnockdownWeakness(int allowSpSkills, int physHpFloor)
                         {
                             stOnly = 0;
                         }
-                        skillId = AI_GET_UNIBESTATTRSKIL(uid, attr, stOnly);
+                        skillId = AI_GET_UNIBESTATTRSKIL(gActorUid, attr, stOnly);
                         if (skillId > 0)
                         {
                             CommitSkillTarget(skillId, uid);
@@ -1602,7 +1577,6 @@ int TryKnockdownWeakness(int allowSpSkills, int physHpFloor)
                     }
                 }
             }
-            attr = attr + 1;
         }
     }
 
@@ -1610,7 +1584,7 @@ int TryKnockdownWeakness(int allowSpSkills, int physHpFloor)
     if ((gBattleLock != 1) && (gHpPct >= physHpFloor) && (gCapPhys == 1))
     {
         // Gun skills (attr 1)
-        if (AI_CHK_MYATTRSKIL(1) == 1)
+        if ((AI_CHK_MYATTRSKIL(1) == 1) && (AI_CHK_ENWEAK(1) == 1))
         {
             uid = AI_GET_UNIWEAK_ST(1);
             if (uid > 0)
@@ -1633,12 +1607,12 @@ int TryKnockdownWeakness(int allowSpSkills, int physHpFloor)
         }
 
         // Phys skills (attr 0 - blocked during airborne NoPhysZone)
-        if ((gIsNoPhysZone == 0) && (AI_CHK_MYATTRSKIL(0) == 1))
+        if ((gIsNoPhysZone == 0) && (AI_CHK_MYATTRSKIL(0) == 1) && (AI_CHK_ENWEAK(0) == 1))
         {
             uid = AI_GET_UNIWEAK_ST(0);
             if (uid > 0)
             {
-                if ((AI_CHK_UNIANALYZE_OPEN(uid, 0) == 1) && (IsTargetSafeForAttr(uid, 0) == 1) && (IsKnownResist(uid, 0) == 0))
+                if ((AI_CHK_UNIANALYZE_OPEN(uid, 0) == 1) && (IsTargetSafeForAttr(uid, 0) == 1))
                 {
                     stOnly = 1;
                     if (IsAoESafeForAttr(0) == 1)
@@ -1664,6 +1638,11 @@ int TryGunTechnical()
     int uid;
 
     if ((gBattleLock == 1) || (AI_GET_BULLET() <= 0))
+    {
+        return 0;
+    }
+
+    if ((gSpPct >= 10))
     {
         return 0;
     }
@@ -2230,32 +2209,32 @@ int TryElementalBreak()
 
     // Verified P5R SKILL.TBL element IDs: 2=Fire, 3=Ice, 4=Elec, 5=Wind, 6=Psy, 7=Nuke
     // Only cast Break when affinity is analyzed, non-Normal, and NOT already Weak!
-    if ((AI_CHK_MYABLESKIL(385) == 1) && (HasAttrMagic(2) == 1) && (AI_CHK_ENHOJO(0x00010000) == 0) && (AI_CHK_UNIANALYZE_OPEN(targetUid, 2) == 1) && (AI_CHK_UNINOMAL(targetUid, 2) == 0) && (targetUid != AI_GET_UNIWEAK(2)))
+    if ((AI_CHK_MYABLESKIL(385) == 1) && (AI_CHK_MYATTRSKIL(2) == 1) && (AI_CHK_ENHOJO(0x00010000) == 0) && (AI_CHK_UNIANALYZE_OPEN(targetUid, 2) == 1) && (AI_CHK_UNINOMAL(targetUid, 2) == 0) && (targetUid != AI_GET_UNIWEAK(2)))
     {
         CommitSkillTarget(385, targetUid);
         return 1;
     }
-    if ((AI_CHK_MYABLESKIL(386) == 1) && (HasAttrMagic(3) == 1) && (AI_CHK_ENHOJO(0x00020000) == 0) && (AI_CHK_UNIANALYZE_OPEN(targetUid, 3) == 1) && (AI_CHK_UNINOMAL(targetUid, 3) == 0) && (targetUid != AI_GET_UNIWEAK(3)))
+    if ((AI_CHK_MYABLESKIL(386) == 1) && (AI_CHK_MYATTRSKIL(3) == 1) && (AI_CHK_ENHOJO(0x00020000) == 0) && (AI_CHK_UNIANALYZE_OPEN(targetUid, 3) == 1) && (AI_CHK_UNINOMAL(targetUid, 3) == 0) && (targetUid != AI_GET_UNIWEAK(3)))
     {
         CommitSkillTarget(386, targetUid);
         return 1;
     }
-    if ((AI_CHK_MYABLESKIL(387) == 1) && (HasAttrMagic(5) == 1) && (AI_CHK_ENHOJO(0x00040000) == 0) && (AI_CHK_UNIANALYZE_OPEN(targetUid, 5) == 1) && (AI_CHK_UNINOMAL(targetUid, 5) == 0) && (targetUid != AI_GET_UNIWEAK(5)))
+    if ((AI_CHK_MYABLESKIL(387) == 1) && (AI_CHK_MYATTRSKIL(5) == 1) && (AI_CHK_ENHOJO(0x00040000) == 0) && (AI_CHK_UNIANALYZE_OPEN(targetUid, 5) == 1) && (AI_CHK_UNINOMAL(targetUid, 5) == 0) && (targetUid != AI_GET_UNIWEAK(5)))
     {
         CommitSkillTarget(387, targetUid);
         return 1;
     }
-    if ((AI_CHK_MYABLESKIL(388) == 1) && (HasAttrMagic(4) == 1) && (AI_CHK_ENHOJO(0x00080000) == 0) && (AI_CHK_UNIANALYZE_OPEN(targetUid, 4) == 1) && (AI_CHK_UNINOMAL(targetUid, 4) == 0) && (targetUid != AI_GET_UNIWEAK(4)))
+    if ((AI_CHK_MYABLESKIL(388) == 1) && (AI_CHK_MYATTRSKIL(4) == 1) && (AI_CHK_ENHOJO(0x00080000) == 0) && (AI_CHK_UNIANALYZE_OPEN(targetUid, 4) == 1) && (AI_CHK_UNINOMAL(targetUid, 4) == 0) && (targetUid != AI_GET_UNIWEAK(4)))
     {
         CommitSkillTarget(388, targetUid);
         return 1;
     }
-    if ((AI_CHK_MYABLESKIL(395) == 1) && (HasAttrMagic(7) == 1) && (AI_CHK_ENHOJO(0x00100000) == 0) && (AI_CHK_UNIANALYZE_OPEN(targetUid, 7) == 1) && (AI_CHK_UNINOMAL(targetUid, 7) == 0) && (targetUid != AI_GET_UNIWEAK(7)))
+    if ((AI_CHK_MYABLESKIL(395) == 1) && (AI_CHK_MYATTRSKIL(7) == 1) && (AI_CHK_ENHOJO(0x00100000) == 0) && (AI_CHK_UNIANALYZE_OPEN(targetUid, 7) == 1) && (AI_CHK_UNINOMAL(targetUid, 7) == 0) && (targetUid != AI_GET_UNIWEAK(7)))
     {
         CommitSkillTarget(395, targetUid);
         return 1;
     }
-    if ((AI_CHK_MYABLESKIL(396) == 1) && (HasAttrMagic(6) == 1) && (AI_CHK_ENHOJO(0x00200000) == 0) && (AI_CHK_UNIANALYZE_OPEN(targetUid, 6) == 1) && (AI_CHK_UNINOMAL(targetUid, 6) == 0) && (targetUid != AI_GET_UNIWEAK(6)))
+    if ((AI_CHK_MYABLESKIL(396) == 1) && (AI_CHK_MYATTRSKIL(6) == 1) && (AI_CHK_ENHOJO(0x00200000) == 0) && (AI_CHK_UNIANALYZE_OPEN(targetUid, 6) == 1) && (AI_CHK_UNINOMAL(targetUid, 6) == 0) && (targetUid != AI_GET_UNIWEAK(6)))
     {
         CommitSkillTarget(396, targetUid);
         return 1;
@@ -2345,7 +2324,7 @@ int TryRoyalUniqueAndAlmightyOffense(int physHpFloor, int magicMode)
     gLogReason = 21;
 
     // 1. Magic / Almighty finishers ONLY when magicMode == 1 (include rk=0 Rebellion Blade explicitly!)
-    if ((magicMode == 1) && (gBattleLock != 2) && (gCapMagic == 1) && ((AI_CHK_MYABLESKIL(70) == 1) || (AI_CHK_MYABLESKIL(71) == 1) || (AI_CHK_MYABLESKIL(72) == 1) || (AI_CHK_MYABLESKIL(297) == 1)))
+    if ((magicMode == 1) && (gBattleLock != 2) && (gCapMagic == 1) && ((AI_CHK_MYATTRSKIL(10) == 1) || (AI_CHK_MYABLESKIL(297) == 1)))
     {
         if (AI_CHK_MYABLESKIL(297) == 1) // Rebellion Blade (rk=0, colossal + Down bonus!)
         {
@@ -2515,7 +2494,7 @@ int TrySafePhysHighSkill(int physHpFloor)
     uid = FindSafeTargetForAttr(0, 1);
     if (uid > 0)
     {
-        skillId = AI_GET_UNIBESTATTRSKIL(uid, 0, 1);
+        skillId = AI_GET_UNIBESTATTRSKIL(gActorUid, 0, 1);
         if (skillId > 0)
         {
             CommitSkillTarget(skillId, uid);
@@ -2555,15 +2534,14 @@ int TrySafeMagicHighSkill()
     // 1. Per-element AoE-safe scan (NEVER casts AoE magic if any enemy Drains, Repels, Nulls, or Makarakarns that element!)
     if ((gEnemyCount >= 2) && (gSingleTargetOnly == 0) && (gIsDisasterPresent == 0))
     {
-        attr = 2;
-        while (attr <= 9)
+        for (attr = 2;attr <= 9;attr++)
         {
-            if ((HasAttrMagic(attr) == 1) && (IsAoESafeForAttr(attr) == 1))
+            if ((AI_CHK_MYATTRSKIL(attr) == 1) && (IsAoESafeForAttr(attr) == 1))
             {
                 uid = FindSafeTargetForAttr(attr, 1);
                 if (uid != -1)
                 {
-                    skillId = AI_GET_UNIBESTATTRSKIL(uid, attr, 0);
+                    skillId = AI_GET_UNIBESTATTRSKIL(gActorUid, attr, 0);
                     if (skillId > 0)
                     {
                         CommitSkillTarget(skillId, uid);
@@ -2571,20 +2549,18 @@ int TrySafeMagicHighSkill()
                     }
                 }
             }
-            attr = attr + 1;
         }
     }
 
     // 2. Per-target safe ST elemental scan (bypasses Makarakarn & mixed-wave immunities!)
-    attr = 2;
-    while (attr <= 9)
+    for (attr = 2; attr <= 9; attr++)
     {
-        if (HasAttrMagic(attr) == 1)
+        if (AI_CHK_MYATTRSKIL(attr) == 1)
         {
             uid = FindSafeTargetForAttr(attr, 1);
             if (uid != -1)
             {
-                skillId = AI_GET_UNIBESTATTRSKIL(uid, attr, 1);
+                skillId = AI_GET_UNIBESTATTRSKIL(gActorUid, attr, 1);
                 if (skillId > 0)
                 {
                     CommitSkillTarget(skillId, uid);
@@ -2592,7 +2568,6 @@ int TrySafeMagicHighSkill()
                 }
             }
         }
-        attr = attr + 1;
     }
 
     // 3. Pure ST Magic macro fallback ONLY when no Makarakarn is active
@@ -2718,78 +2693,6 @@ int TryLowHpTrashFinisher()
     return 0;
 }
 
-int FindKillTarget(int attr, int probing)
-{
-    int uid;
-
-    if (probing == 1)
-    {
-        return AI_GET_UNI_NOANALYZE(attr);   // affinity still unknown
-    }
-
-    uid = AI_GET_UNIWEAK(attr);
-    if (uid > 0)
-    {
-        if (AI_CHK_UNIANALYZE_OPEN(uid, attr) == 1)
-        {
-            return uid;                      // known weakness
-        }
-    }
-    return -1;
-}
-
-int TryKillSpell(int skillId, int attr, int uid)
-{
-    if ((AI_CHK_MYABLESKIL(skillId) != 1) || (IsTargetSafeForAttr(uid, attr) == 0) || (IsKnownResist(uid,attr) == 0))
-    {
-        return 0;
-    }
-
-    gLogReason = 21;
-    CommitSkillTarget(skillId, uid);
-    return 1;
-}
-
-int TryInstantKill(int probing)
-{
-    int uid;
-
-    if ((gIsBossBattle == 1) || (gBattleLock == 2))
-    {
-        return 0;
-    }
-
-    // Dark (Curse)
-    uid = FindKillTarget(9, probing);
-    if (uid > 0)
-    {
-        if ((gEnemyCount >= 2) && (IsAoESafeForAttr(9) == 1))
-        {
-            if (TryKillSpell(171, 9, uid) == 1) { return 1; }   // Die For Me!
-            if (TryKillSpell(63, 9, uid) == 1) { return 1; }    // Mamudoon
-            if (TryKillSpell(62, 9, uid) == 1) { return 1; }    // Mamudo
-        }
-        if (TryKillSpell(61, 9, uid) == 1) { return 1; }        // Mudoon
-        if (TryKillSpell(60, 9, uid) == 1) { return 1; }        // Mudo
-    }
-
-    // Light (Bless): delete this block if you want dark only
-    uid = FindKillTarget(8, probing);
-    if (uid > 0)
-    {
-        if ((gEnemyCount >= 2) && (IsAoESafeForAttr(8) == 1))
-        {
-            if (TryKillSpell(161, 8, uid) == 1) { return 1; }   // Samsara
-            if (TryKillSpell(53, 8, uid) == 1) { return 1; }    // Mahamaon
-            if (TryKillSpell(52, 8, uid) == 1) { return 1; }    // Mahama
-        }
-        if (TryKillSpell(51, 8, uid) == 1) { return 1; }        // Hamaon
-        if (TryKillSpell(50, 8, uid) == 1) { return 1; }        // Hama
-    }
-
-    return 0;
-}
-
 int TryBestOffense(int physHpFloor)
 {
     int preferMagicActor;
@@ -2884,56 +2787,10 @@ int TryBestOffense(int physHpFloor)
     return 0;
 }
 
-// Safe elemental magic probe (2..7 on bosses to skip Hama/Mudo insta-kill waste, 2..9 on regular shadows)
-int TryMagicProbe()
+int TryProbeUnknownAffinity(int allowSpSkills, int physHpFloor)
 {
     int attr;
     int maxAttr;
-    int uid;
-    int skillId;
-
-    if ((gBattleLock == 2) || (gCapMagic == 0))
-    {
-        return 0;
-    }
-
-    maxAttr = 9;
-    if (gIsBossBattle == 1)
-    {
-        maxAttr = 7;
-    }
-
-    attr = 2;
-    while (attr <= maxAttr)
-    {
-        if (HasAttrMagic(attr) == 1)
-        {
-            uid = AI_GET_UNI_NOANALYZE(attr);
-            if (uid != -1)
-            {
-                if (AI_CHK_UNIHOJO(uid, 0x8000) == 0)
-                {
-                    skillId = AI_GET_UNIBESTATTRSKIL(uid, attr, 1);
-                    // Only an all-target spell for this element: use it if AoE is safe
-                    if ((skillId <= 0) && (IsAoESafeForAttr(attr) == 1))
-                    {
-                        skillId = AI_GET_UNIBESTATTRSKIL(uid, attr, 0);
-                    }
-                    if (skillId > 0)
-                    {
-                        CommitSkillTarget(skillId, uid);
-                        return 1;
-                    }
-                }
-            }
-        }
-        attr = attr + 1;
-    }
-    return 0;
-}
-
-int TryProbeUnknownAffinity(int allowSpSkills, int physHpFloor)
-{
     int uid;
     int skillId;
 
@@ -2942,9 +2799,9 @@ int TryProbeUnknownAffinity(int allowSpSkills, int physHpFloor)
         return 0;
     }
 
+    // 1. Free 0-SP Gun probe on enemy with unknown Gun affinity
     gLogReason = 22;
 
-    // Free 0-SP Gun probe on enemy with unknown Gun affinity
     if ((gBattleLock != 1) && (AI_GET_BULLET() > 0))
     {
         uid = AI_GET_UNI_NOANALYZE(1);
@@ -2960,16 +2817,39 @@ int TryProbeUnknownAffinity(int allowSpSkills, int physHpFloor)
             }
         }
     }
-
     if (allowSpSkills == 0)
     {
         return 0;
     }
 
-
-    if (TryMagicProbe() == 1)
+    // 2. Safe elemental magic probe (2..7 on bosses to skip Hama/Mudo insta-kill waste, 2..9 on regular shadows)
+    if ((gBattleLock != 2) && (gCapMagic == 1))
     {
-        return 1;
+        maxAttr = 9;
+        if (gIsBossBattle == 1)
+        {
+            maxAttr = 7;
+        }
+
+        for (attr = 2; attr <= maxAttr;attr++)
+        {
+            if (AI_CHK_MYATTRSKIL(attr) == 1)
+            {
+                uid = AI_GET_UNI_NOANALYZE(attr);
+                if (uid != -1)
+                {
+                    if (AI_CHK_UNIHOJO(uid, 0x8000) == 0)
+                    {
+                        skillId = AI_GET_UNIBESTATTRSKIL(gActorUid, attr, 1);
+                        if (skillId > 0)
+                        {
+                            CommitSkillTarget(skillId, uid);
+                            return 1;
+                        }
+                    }
+                }
+            }
+        }
     }
 
     // 3. Safe physical/gun probe - strictly filtered against Shock (0x04) & Tetrakarn (0x4000)
@@ -2982,7 +2862,7 @@ int TryProbeUnknownAffinity(int allowSpSkills, int physHpFloor)
             {
                 if ((AI_CHK_UNIHOJO(uid, 0x4000) == 0) && (AI_CHK_UNIBAD(uid, 0x04) == 0))
                 {
-                    skillId = AI_GET_UNIBESTATTRSKIL(uid, 0, 1);
+                    skillId = AI_GET_UNIBESTATTRSKIL(gActorUid, 0, 1);
                     if (skillId > 0)
                     {
                         CommitSkillTarget(skillId, uid);
@@ -3059,8 +2939,7 @@ int TrySafeFinisherOrFreeAttack()
         uid = FindSafeTargetForAttr(1, 0);
         if (uid > 0)
         {
-
-            if (IsGunFireSafe(uid) == 1 && IsKnownResist(uid,1) == 0)
+            if ((IsGunFireSafe(uid) == 1) && (IsKnownResist(uid,1) == 0))
             {
                 AI_ACT_GUN();
                 AI_TAR_UID(uid);
@@ -3115,15 +2994,14 @@ void ExecuteSafeFallback()
     // 3. Guard Lockout (gBattleLock == 5): multi-affinity safety scan before forced fallback
     if ((gBattleLock != 2) && (gCapMagic == 1))
     {
-        attr = 2;
-        while (attr <= 9)
+        for (attr = 2; attr <= 9; attr++)
         {
-            if (HasAttrMagic(attr) == 1)
+            if (AI_CHK_MYATTRSKIL(attr) == 1)
             {
                 uid = FindSafeTargetForAttr(attr, 0);
                 if (uid != -1)
                 {
-                    skillId = AI_GET_UNIBESTATTRSKIL(uid, attr, 1);
+                    skillId = AI_GET_UNIBESTATTRSKIL(gActorUid, attr, 1);
                     if (skillId > 0)
                     {
                         AI_ACT_SKILL(skillId);
@@ -3287,11 +3165,6 @@ void RunTactic_Balanced()
         return;
     }
 
-    if (TryInstantKill(0) == 1)      // known weakness
-    {
-        return;
-    }
-
     // 7. Knockdown / Technical / Treasure Crit Exploitation
     if (TryKnockdownWeakness(allowSp, 45) == 1)
     {
@@ -3412,10 +3285,6 @@ void RunTactic_Offense()
         {
             return;
         }
-    }
-    if (TryInstantKill(0) == 1)      // known weakness
-    {
-        return;
     }
     if (TryKnockdownWeakness(1, 45) == 1)
     {
