@@ -2783,11 +2783,14 @@ int TrySafeMagicHighSkill()
             uid = FindSafeTargetForAttr(attr, 1);
             if (uid != -1)
             {
-                skillId = BestSkillByID(attr, 1);
-                if (skillId > 0)
+                if (IsKnownResist(uid,attr) == 0)
                 {
-                    CommitSkillTarget(skillId, uid);
-                    return 1;
+                    skillId = BestSkillByID(attr, 1);
+                    if (skillId > 0)
+                    {
+                        CommitSkillTarget(skillId, uid);
+                        return 1;
+                    }
                 }
             }
         }
