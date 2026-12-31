@@ -683,6 +683,23 @@ int BestSkillByID(int attr, int stOnly)
     return FindStSkillByID(attr);
 }
 
+//allow to use multi-target moves if there are no single target available
+int SkillForTarget(int attr, int stOnly)
+{
+    int skillId;
+
+    skillId = BestSkillByID(attr, stOnly);
+    if ((skillId <= 0) && (gSingleTargetOnly == 0))
+    {
+        // A lone enemy was already safety-checked as the target
+        if ((gEnemyCount == 1) || (IsAoESafeForAttr(attr) == 1))
+        {
+            skillId = FindAoeSkillByID(attr);
+        }
+    }
+    return skillId;
+}
+
 void ScanActorCapabilities()
 {
     int attr;
@@ -1791,7 +1808,7 @@ int TryKnockdownWeakness(int allowSpSkills, int physHpFloor)
                         {
                             stOnly = 0;
                         }
-                        skillId = BestSkillByID(attr, stOnly);
+                        skillId = SkillForTarget(attr, stOnly);
                         if (skillId > 0)
                         {
                             CommitSkillTarget(skillId, uid);
@@ -1819,7 +1836,7 @@ int TryKnockdownWeakness(int allowSpSkills, int physHpFloor)
                     {
                         stOnly = 0;
                     }
-                    skillId = BestSkillByID(1, stOnly);
+                    skillId = SkillForTarget(1, stOnly);
                     if (skillId > 0)
                     {
                         CommitSkillTarget(skillId, uid);
@@ -1842,7 +1859,7 @@ int TryKnockdownWeakness(int allowSpSkills, int physHpFloor)
                     {
                         stOnly = 0;
                     }
-                    skillId = BestSkillByID(0, stOnly);
+                    skillId = SkillForTarget(0, stOnly);
                     if (skillId > 0)
                     {
                         CommitSkillTarget(skillId, uid);
@@ -2717,7 +2734,7 @@ int TrySafePhysHighSkill(int physHpFloor)
     uid = FindSafeTargetForAttr(0, 1);
     if (uid > 0)
     {
-        skillId = BestSkillByID(0, 1);
+        skillId = SkillForTarget(0, 1);
         if (skillId > 0)
         {
             CommitSkillTarget(skillId, uid);
@@ -2747,6 +2764,7 @@ int TrySafeMagicHighSkill()
     int attr;
     int uid;
     int skillId;
+    int tier;
 
     if ((gBattleLock == 2) || (gCapMagic == 0))
     {
@@ -2757,18 +2775,25 @@ int TrySafeMagicHighSkill()
     // 1. Per-element AoE-safe scan (NEVER casts AoE magic if any enemy Drains, Repels, Nulls, or Makarakarns that element!)
     if ((gEnemyCount >= 2) && (gSingleTargetOnly == 0) && (gIsDisasterPresent == 0))
     {
-        for (attr = 2;attr <= 9;attr++)
+        // AoE: weaknesses first (tier 0), then non-resisted elements (tier 1)
+        for (tier = 0; tier <= 1; tier++)
         {
-            if ((AI_CHK_MYATTRSKIL(attr) == 1) && (IsAoESafeForAttr(attr) == 1))
+            for (attr = 2; attr <= 9; attr++)
             {
-                uid = FindSafeTargetForAttr(attr, 1);
-                if (uid != -1)
+                if ((AI_CHK_MYATTRSKIL(attr) == 1) && (IsAoESafeForAttr(attr) == 1))
                 {
-                    skillId = BestSkillByID(attr, 0);
-                    if (skillId > 0)
+                    if (((tier == 0) && (AI_CHK_ENWEAK(attr) == 1)) || ((tier == 1) && (AI_CHK_ENRESIST(attr) == 0)))
                     {
-                        CommitSkillTarget(skillId, uid);
-                        return 1;
+                        uid = FindSafeTargetForAttr(attr, 1);
+                        if (uid != -1)
+                        {
+                            skillId = BestSkillByID(attr, 0);
+                            if (skillId > 0)
+                            {
+                                CommitSkillTarget(skillId, uid);
+                                return 1;
+                            }
+                        }
                     }
                 }
             }
@@ -3229,7 +3254,7 @@ void ExecuteSafeFallback()
                 uid = FindSafeTargetForAttr(attr, 0);
                 if (uid != -1)
                 {
-                    skillId = BestSkillByID(attr, 1);
+                    skillId = SkillForTarget(attr, 1);
                     if (skillId > 0)
                     {
                         AI_ACT_SKILL(skillId);
