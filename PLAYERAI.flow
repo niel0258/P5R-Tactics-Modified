@@ -464,6 +464,225 @@ void AssessBattleState()
     }
 }
 
+// ----------------------------------------------------------------------------
+// Skill lookup by explicit SKILL.TBL ID (attr 0..9), checked from the top down.
+// Hama / Mudo instant-kill spells are deliberately left out.
+// ----------------------------------------------------------------------------
+int FindStSkillByID(int attr)
+{
+    switch (attr)
+    {
+        case 0:   // Physical
+            if (AI_CHK_MYABLESKIL(203) == 1) { return 203; }   // God's Hand
+            if (AI_CHK_MYABLESKIL(212) == 1) { return 212; }   // Brave Blade
+            if (AI_CHK_MYABLESKIL(213) == 1) { return 213; }   // Sword Dance
+            if (AI_CHK_MYABLESKIL(202) == 1) { return 202; }   // Megaton Raid
+            if (AI_CHK_MYABLESKIL(222) == 1) { return 222; }   // Deadly Fury
+            if (AI_CHK_MYABLESKIL(705) == 1) { return 705; }   // Cross Slash
+            if (AI_CHK_MYABLESKIL(201) == 1) { return 201; }   // Assault Dive
+            if (AI_CHK_MYABLESKIL(221) == 1) { return 221; }   // Rising Slash
+            if (AI_CHK_MYABLESKIL(217) == 1) { return 217; }   // Death Scythe
+            if (AI_CHK_MYABLESKIL(216) == 1) { return 216; }   // Ayamur
+            if (AI_CHK_MYABLESKIL(709) == 1) { return 709; }   // Beast Weaver
+            if (AI_CHK_MYABLESKIL(211) == 1) { return 211; }   // Giant Slice
+            if (AI_CHK_MYABLESKIL(220) == 1) { return 220; }   // Cornered Fang
+            if (AI_CHK_MYABLESKIL(251) == 1) { return 251; }   // Power Slash
+            if (AI_CHK_MYABLESKIL(206) == 1) { return 206; }   // Miracle Punch
+            if (AI_CHK_MYABLESKIL(250) == 1) { return 250; }   // Double Fangs
+            if (AI_CHK_MYABLESKIL(253) == 1) { return 253; }   // Tempest Slash
+            if (AI_CHK_MYABLESKIL(254) == 1) { return 254; }   // Myriad Slashes
+            if (AI_CHK_MYABLESKIL(208) == 1) { return 208; }   // Gatling Blow
+            if (AI_CHK_MYABLESKIL(207) == 1) { return 207; }   // Kill Rush
+            if (AI_CHK_MYABLESKIL(210) == 1) { return 210; }   // Cleave
+            if (AI_CHK_MYABLESKIL(200) == 1) { return 200; }   // Lunge
+            if (AI_CHK_MYABLESKIL(205) == 1) { return 205; }   // Lucky Punch
+            if (AI_CHK_MYABLESKIL(263) == 1) { return 263; }   // Headbutt
+            if (AI_CHK_MYABLESKIL(260) == 1) { return 260; }   // Sledgehammer
+            if (AI_CHK_MYABLESKIL(261) == 1) { return 261; }   // Skull Cracker
+            if (AI_CHK_MYABLESKIL(262) == 1) { return 262; }   // Terror Claw
+            if (AI_CHK_MYABLESKIL(264) == 1) { return 264; }   // Stomach Blow
+            if (AI_CHK_MYABLESKIL(266) == 1) { return 266; }   // Hysterical Slap
+            if (AI_CHK_MYABLESKIL(267) == 1) { return 267; }   // Negative Pile
+            if (AI_CHK_MYABLESKIL(268) == 1) { return 268; }   // Brain Shake
+            if ((AI_CHK_MYABLESKIL(279) == 1) && (gHpPct >= 45)) { return 279; }   // Laevateinn
+            if ((AI_CHK_MYABLESKIL(298) == 1) && (gHpPct >= 45)) { return 298; }   // Masquerade
+            break;
+
+        case 1:   // Gun
+            if (AI_CHK_MYABLESKIL(226) == 1) { return 226; }   // One-shot Kill
+            if (AI_CHK_MYABLESKIL(228) == 1) { return 228; }   // Double Shot
+            if (AI_CHK_MYABLESKIL(224) == 1) { return 224; }   // Snap
+            if (AI_CHK_MYABLESKIL(265) == 1) { return 265; }   // Dream Needle
+            break;
+
+        case 2:   // Fire
+            if (AI_CHK_MYABLESKIL(120) == 1) { return 120; }   // Inferno
+            if (AI_CHK_MYABLESKIL(12) == 1) { return 12; }   // Agidyne
+            if (AI_CHK_MYABLESKIL(11) == 1) { return 11; }   // Agilao
+            if (AI_CHK_MYABLESKIL(10) == 1) { return 10; }   // Agi
+            break;
+
+        case 3:   // Ice
+            if (AI_CHK_MYABLESKIL(130) == 1) { return 130; }   // Diamond Dust
+            if (AI_CHK_MYABLESKIL(22) == 1) { return 22; }   // Bufudyne
+            if (AI_CHK_MYABLESKIL(21) == 1) { return 21; }   // Bufula
+            if (AI_CHK_MYABLESKIL(20) == 1) { return 20; }   // Bufu
+            break;
+
+        case 4:   // Electric
+            if (AI_CHK_MYABLESKIL(150) == 1) { return 150; }   // Thunder Reign
+            if (AI_CHK_MYABLESKIL(42) == 1) { return 42; }   // Ziodyne
+            if (AI_CHK_MYABLESKIL(41) == 1) { return 41; }   // Zionga
+            if (AI_CHK_MYABLESKIL(40) == 1) { return 40; }   // Zio
+            break;
+
+        case 5:   // Wind
+            if (AI_CHK_MYABLESKIL(140) == 1) { return 140; }   // Panta Rhei
+            if (AI_CHK_MYABLESKIL(32) == 1) { return 32; }   // Garudyne
+            if (AI_CHK_MYABLESKIL(31) == 1) { return 31; }   // Garula
+            if (AI_CHK_MYABLESKIL(30) == 1) { return 30; }   // Garu
+            break;
+
+        case 6:   // Psy
+            if (AI_CHK_MYABLESKIL(197) == 1) { return 197; }   // Psycho Force
+            if (AI_CHK_MYABLESKIL(192) == 1) { return 192; }   // Psiodyne
+            if (AI_CHK_MYABLESKIL(191) == 1) { return 191; }   // Psio
+            if (AI_CHK_MYABLESKIL(190) == 1) { return 190; }   // Psi
+            break;
+
+        case 7:   // Nuclear
+            if (AI_CHK_MYABLESKIL(176) == 1) { return 176; }   // Atomic Flare
+            if (AI_CHK_MYABLESKIL(75) == 1) { return 75; }   // Freidyne
+            if (AI_CHK_MYABLESKIL(74) == 1) { return 74; }   // Freila
+            if (AI_CHK_MYABLESKIL(73) == 1) { return 73; }   // Frei
+            break;
+
+        case 8:   // Bless
+            if (AI_CHK_MYABLESKIL(56) == 1) { return 56; }   // Kougaon
+            if (AI_CHK_MYABLESKIL(55) == 1) { return 55; }   // Kouga
+            if (AI_CHK_MYABLESKIL(54) == 1) { return 54; }   // Kouha
+            break;
+
+        case 9:   // Curse
+            if (AI_CHK_MYABLESKIL(66) == 1) { return 66; }   // Eigaon
+            if (AI_CHK_MYABLESKIL(65) == 1) { return 65; }   // Eiga
+            if (AI_CHK_MYABLESKIL(64) == 1) { return 64; }   // Eiha
+            break;
+
+        default:
+            break;
+    }
+    return 0;
+}
+
+int FindAoeSkillByID(int attr)
+{
+    switch (attr)
+    {
+        case 0:   // Physical
+            if (AI_CHK_MYABLESKIL(237) == 1) { return 237; }   // Gigantomachia
+            if (AI_CHK_MYABLESKIL(215) == 1) { return 215; }   // Hassou Tobi
+            if (AI_CHK_MYABLESKIL(715) == 1) { return 715; }   // Akashic Arts
+            if (AI_CHK_MYABLESKIL(244) == 1) { return 244; }   // Agneyastra
+            if (AI_CHK_MYABLESKIL(231) == 1) { return 231; }   // Vorpal Blade
+            if (AI_CHK_MYABLESKIL(236) == 1) { return 236; }   // Heat Wave
+            if (AI_CHK_MYABLESKIL(235) == 1) { return 235; }   // Vicious Strike
+            if (AI_CHK_MYABLESKIL(243) == 1) { return 243; }   // Deathbound
+            if (AI_CHK_MYABLESKIL(230) == 1) { return 230; }   // Vajra Blast
+            if (AI_CHK_MYABLESKIL(291) == 1) { return 291; }   // Miracle Rush
+            if (AI_CHK_MYABLESKIL(241) == 1) { return 241; }   // Rampage
+            if (AI_CHK_MYABLESKIL(242) == 1) { return 242; }   // Swift Strike
+            if (AI_CHK_MYABLESKIL(276) == 1) { return 276; }   // Oni-Kagura
+            if (AI_CHK_MYABLESKIL(278) == 1) { return 278; }   // Brain Buster
+            if (AI_CHK_MYABLESKIL(272) == 1) { return 272; }   // Bloodbath
+            if (AI_CHK_MYABLESKIL(271) == 1) { return 271; }   // Mind Slice
+            if (AI_CHK_MYABLESKIL(273) == 1) { return 273; }   // Memory Blow
+            if (AI_CHK_MYABLESKIL(275) == 1) { return 275; }   // Dormin Rush
+            if (AI_CHK_MYABLESKIL(277) == 1) { return 277; }   // Bad Beat
+            if (AI_CHK_MYABLESKIL(270) == 1) { return 270; }   // Flash Bomb
+            break;
+
+        case 1:   // Gun
+            if (AI_CHK_MYABLESKIL(227) == 1) { return 227; }   // Riot Gun
+            if (AI_CHK_MYABLESKIL(225) == 1) { return 225; }   // Triple Down
+            break;
+
+        case 2:   // Fire
+            if (AI_CHK_MYABLESKIL(121) == 1) { return 121; }   // Blazing Hell
+            if (AI_CHK_MYABLESKIL(15) == 1) { return 15; }   // Maragidyne
+            if (AI_CHK_MYABLESKIL(14) == 1) { return 14; }   // Maragion
+            if (AI_CHK_MYABLESKIL(13) == 1) { return 13; }   // Maragi
+            break;
+
+        case 3:   // Ice
+            if (AI_CHK_MYABLESKIL(131) == 1) { return 131; }   // Ice Age
+            if (AI_CHK_MYABLESKIL(25) == 1) { return 25; }   // Mabufudyne
+            if (AI_CHK_MYABLESKIL(24) == 1) { return 24; }   // Mabufula
+            if (AI_CHK_MYABLESKIL(23) == 1) { return 23; }   // Mabufu
+            break;
+
+        case 4:   // Electric
+            if (AI_CHK_MYABLESKIL(151) == 1) { return 151; }   // Wild Thunder
+            if (AI_CHK_MYABLESKIL(45) == 1) { return 45; }   // Maziodyne
+            if (AI_CHK_MYABLESKIL(44) == 1) { return 44; }   // Mazionga
+            if (AI_CHK_MYABLESKIL(43) == 1) { return 43; }   // Mazio
+            break;
+
+        case 5:   // Wind
+            if (AI_CHK_MYABLESKIL(141) == 1) { return 141; }   // Vacuum Wave
+            if (AI_CHK_MYABLESKIL(35) == 1) { return 35; }   // Magarudyne
+            if (AI_CHK_MYABLESKIL(34) == 1) { return 34; }   // Magarula
+            if (AI_CHK_MYABLESKIL(33) == 1) { return 33; }   // Magaru
+            break;
+
+        case 6:   // Psy
+            if (AI_CHK_MYABLESKIL(198) == 1) { return 198; }   // Psycho Blast
+            if (AI_CHK_MYABLESKIL(195) == 1) { return 195; }   // Mapsiodyne
+            if (AI_CHK_MYABLESKIL(194) == 1) { return 194; }   // Mapsio
+            if (AI_CHK_MYABLESKIL(193) == 1) { return 193; }   // Mapsi
+            break;
+
+        case 7:   // Nuclear
+            if (AI_CHK_MYABLESKIL(177) == 1) { return 177; }   // Cosmic Flare
+            if (AI_CHK_MYABLESKIL(78) == 1) { return 78; }   // Mafreidyne
+            if (AI_CHK_MYABLESKIL(77) == 1) { return 77; }   // Mafreila
+            if (AI_CHK_MYABLESKIL(76) == 1) { return 76; }   // Mafrei
+            break;
+
+        case 8:   // Bless
+            if (AI_CHK_MYABLESKIL(59) == 1) { return 59; }   // Makougaon
+            if (AI_CHK_MYABLESKIL(58) == 1) { return 58; }   // Makouga
+            if (AI_CHK_MYABLESKIL(57) == 1) { return 57; }   // Makouha
+            break;
+
+        case 9:   // Curse
+            if (AI_CHK_MYABLESKIL(69) == 1) { return 69; }   // Maeigaon
+            if (AI_CHK_MYABLESKIL(68) == 1) { return 68; }   // Maeiga
+            if (AI_CHK_MYABLESKIL(67) == 1) { return 67; }   // Maeiha
+            break;
+
+        default:
+            break;
+    }
+    return 0;
+}
+
+// stOnly == 1: single-target only. stOnly == 0: prefer all-target, else single-target.
+int BestSkillByID(int attr, int stOnly)
+{
+    int skillId;
+
+    if (stOnly == 0)
+    {
+        skillId = FindAoeSkillByID(attr);
+        if (skillId > 0)
+        {
+            return skillId;
+        }
+    }
+    return FindStSkillByID(attr);
+}
+
 void ScanActorCapabilities()
 {
     int attr;
@@ -684,18 +903,22 @@ int FindSafeTargetForAttr(int attr, int preferHighHp)
 {
     int uid;
 
-    // 1. Weak standing target
-    uid = AI_GET_UNIWEAK_ST(attr);
-    if (IsTargetSafeForAttr(uid, attr) == 1)
+    //Check if there is exist a weak enemy
+    if (AI_CHK_ENWEAK(attr) == 1)
     {
-        return uid;
-    }
+        // 1. Weak standing target
+        uid = AI_GET_UNIWEAK_ST(attr);
+        if (IsTargetSafeForAttr(uid, attr) == 1)
+        {
+            return uid;
+        }
 
-    // 2. Weak any target
-    uid = AI_GET_UNIWEAK(attr);
-    if (IsTargetSafeForAttr(uid, attr) == 1)
-    {
-        return uid;
+        // 2. Weak any target
+        uid = AI_GET_UNIWEAK(attr);
+        if (IsTargetSafeForAttr(uid, attr) == 1)
+        {
+            return uid;
+        }
     }
 
     // 3. Normal target by HP preference
@@ -1568,7 +1791,7 @@ int TryKnockdownWeakness(int allowSpSkills, int physHpFloor)
                         {
                             stOnly = 0;
                         }
-                        skillId = AI_GET_UNIBESTATTRSKIL(gActorUid, attr, stOnly);
+                        skillId = BestSkillByID(attr, stOnly);
                         if (skillId > 0)
                         {
                             CommitSkillTarget(skillId, uid);
@@ -1596,7 +1819,7 @@ int TryKnockdownWeakness(int allowSpSkills, int physHpFloor)
                     {
                         stOnly = 0;
                     }
-                    skillId = AI_GET_UNIBESTATTRSKIL(uid, 1, stOnly);
+                    skillId = BestSkillByID(1, stOnly);
                     if (skillId > 0)
                     {
                         CommitSkillTarget(skillId, uid);
@@ -1619,7 +1842,7 @@ int TryKnockdownWeakness(int allowSpSkills, int physHpFloor)
                     {
                         stOnly = 0;
                     }
-                    skillId = AI_GET_UNIBESTATTRSKIL(uid, 0, stOnly);
+                    skillId = BestSkillByID(0, stOnly);
                     if (skillId > 0)
                     {
                         CommitSkillTarget(skillId, uid);
@@ -2494,7 +2717,7 @@ int TrySafePhysHighSkill(int physHpFloor)
     uid = FindSafeTargetForAttr(0, 1);
     if (uid > 0)
     {
-        skillId = AI_GET_UNIBESTATTRSKIL(gActorUid, 0, 1);
+        skillId = BestSkillByID(0, 1);
         if (skillId > 0)
         {
             CommitSkillTarget(skillId, uid);
@@ -2541,7 +2764,7 @@ int TrySafeMagicHighSkill()
                 uid = FindSafeTargetForAttr(attr, 1);
                 if (uid != -1)
                 {
-                    skillId = AI_GET_UNIBESTATTRSKIL(gActorUid, attr, 0);
+                    skillId = BestSkillByID(attr, 0);
                     if (skillId > 0)
                     {
                         CommitSkillTarget(skillId, uid);
@@ -2560,7 +2783,7 @@ int TrySafeMagicHighSkill()
             uid = FindSafeTargetForAttr(attr, 1);
             if (uid != -1)
             {
-                skillId = AI_GET_UNIBESTATTRSKIL(gActorUid, attr, 1);
+                skillId = BestSkillByID(attr, 1);
                 if (skillId > 0)
                 {
                     CommitSkillTarget(skillId, uid);
@@ -2817,6 +3040,8 @@ int TryProbeUnknownAffinity(int allowSpSkills, int physHpFloor)
             }
         }
     }
+
+
     if (allowSpSkills == 0)
     {
         return 0;
@@ -2840,7 +3065,7 @@ int TryProbeUnknownAffinity(int allowSpSkills, int physHpFloor)
                 {
                     if (AI_CHK_UNIHOJO(uid, 0x8000) == 0)
                     {
-                        skillId = AI_GET_UNIBESTATTRSKIL(gActorUid, attr, 1);
+                        skillId = BestSkillByID(attr, 1);
                         if (skillId > 0)
                         {
                             CommitSkillTarget(skillId, uid);
@@ -2862,7 +3087,7 @@ int TryProbeUnknownAffinity(int allowSpSkills, int physHpFloor)
             {
                 if ((AI_CHK_UNIHOJO(uid, 0x4000) == 0) && (AI_CHK_UNIBAD(uid, 0x04) == 0))
                 {
-                    skillId = AI_GET_UNIBESTATTRSKIL(gActorUid, 0, 1);
+                    skillId = BestSkillByID(0, 1);
                     if (skillId > 0)
                     {
                         CommitSkillTarget(skillId, uid);
@@ -3001,7 +3226,7 @@ void ExecuteSafeFallback()
                 uid = FindSafeTargetForAttr(attr, 0);
                 if (uid != -1)
                 {
-                    skillId = AI_GET_UNIBESTATTRSKIL(gActorUid, attr, 1);
+                    skillId = BestSkillByID(attr, 1);
                     if (skillId > 0)
                     {
                         AI_ACT_SKILL(skillId);
@@ -3013,7 +3238,6 @@ void ExecuteSafeFallback()
                     }
                 }
             }
-            attr = attr + 1;
         }
     }
 
